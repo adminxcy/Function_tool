@@ -2821,7 +2821,7 @@ math-field.editor-mathfield {
         <ul class="help-list">
           <li><b>二维输入</b>：输入行本身就是数学编辑器。<code>√</code> 插入平方根，<code>ⁿ√</code> 插入 n 次根；根号下可以直接输入数字或式子，插入后根指数会先被选中，直接输入指数后按 ↓ 到根号里面；也可以点根号左上角的小格改。<code>a/b</code> 插入分数，按 <code>↓</code> 跳到分数的下一格。</li>
           <li>乘号可省略：<code>2x</code>、<code>ab</code>、<code>(x + 1)(x - 1)</code>；函数名后留空格或加括号：<code>sin x</code> / <code>sin(x)</code>。单字母后面直接跟括号会按函数调用处理，未定义会提示；参数乘括号请写 <code>a·(x + 1)</code> 或 <code>a*(x + 1)</code>。</li>
-          <li>分数可以用键盘的 <code>a/b</code> 模板，也可以直接键入 <code>/</code>，结果卡片会排成课本中的分数线；幂用 <code>^</code>，例如 <code>x^2</code>、<code>x²</code>；<code>sin²x</code> 也可以直接输入。</li>
+          <li>分数可以用键盘的 <code>a/b</code> 模板，也可以直接键入 <code>/</code>，结果卡片会排成课本中的分数线；幂用 <code>aᵇ</code>（上标）键，也可以直接键入 <code>^</code>，例如 <code>x^2</code>、<code>x²</code>；<code>sin²x</code> 也可以直接输入。</li>
           <li>绝对值写 <code>|x|</code>；平方根写 <code>√x</code> 或 <code>√(x + 1)</code>；n 次根用 <code>ⁿ√</code> 模板，根指数和被开方数都能单独填。</li>
           <li>常用对数写 <code>lg x</code>，自然对数写 <code>ln x</code>；以 a 为底写 <code>log_a x</code>，也可写 <code>log(a, x)</code>。数学键盘里的 <code>log</code> 会先选中底数，填完底数按 <code>↓</code> 再填真数。</li>
           <li>反三角函数写 <code>arcsin x</code>、<code>arccos x</code>、<code>arctan x</code>；三角函数默认使用弧度，可在“设置与文件”里切换为角度制。</li>
@@ -10808,7 +10808,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
       { label: '÷', latex: '\\div', cls: 'op' }, { label: '(', latex: '(' }, { label: ')', latex: ')' },
       { label: '⌫', action: 'backspace', cls: 'util' },
       { label: '4', latex: '4' }, { label: '5', latex: '5' }, { label: '6', latex: '6' },
-      { label: '×', latex: '\\times', cls: 'op' }, { label: '^', template: '^{\\placeholder{}}', cls: 'op' },
+      { label: '×', latex: '\\times', cls: 'op' }, { label: 'aᵇ', template: '^{\\placeholder{}}', cls: 'op' },
       { label: 'x', latex: 'x', cls: 'math' }, { label: 'y', latex: 'y', cls: 'math' },
       { label: '1', latex: '1' }, { label: '2', latex: '2' }, { label: '3', latex: '3' },
       { label: '−', latex: '-', cls: 'op' }, { label: 'π', latex: '\\pi', cls: 'math' },
@@ -10834,7 +10834,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
       { label: 'log', template: '\\log_{\\placeholder{}}\\left(\\placeholder{}\\right)', cls: 'func' },
       { label: '|x|', template: '\\left|\\placeholder{}\\right|', cls: 'func' },
       { label: 'C', action: 'clear', cls: 'util danger' },
-      { label: '(', latex: '(' }, { label: ')', latex: ')' }, { label: '^', template: '^{\\placeholder{}}', cls: 'op' },
+      { label: '(', latex: '(' }, { label: ')', latex: ')' }, { label: 'aᵇ', template: '^{\\placeholder{}}', cls: 'op' },
       { label: '↓', action: 'next-field', cls: 'util' },
       { label: '←', action: 'left', cls: 'util' }, { label: '→', action: 'right', cls: 'util' },
       { label: '↵', action: 'submit', cls: 'util' }
