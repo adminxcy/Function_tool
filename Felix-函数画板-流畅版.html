@@ -6349,6 +6349,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
    * ------------------------------------------------------------------ */
 
   const TAU = Math.PI * 2;
+  const COORD_ZERO_SCREEN_EPSILON = 1e-8;
   const COLORS = [
     '#d9562f', '#0d797b', '#675b93', '#b58424',
     '#a64f72', '#567b3b', '#356a9c', '#9a5f2b'
@@ -6484,8 +6485,9 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     return String(Number(value.toPrecision(10)));
   }
 
-  function formatCoord(value) {
-    const scale = state.view.scale;
+  function formatCoord(value, allowZeroSnap = true) {
+    const scale = Math.max(1e-12, finite(state.view.scale) ? state.view.scale : 1);
+    if (allowZeroSnap && finite(value) && Math.abs(value) < COORD_ZERO_SCREEN_EPSILON / scale) return '0';
     const sig = scale >= 1e7 ? 12 : scale >= 1e4 ? 8 : 4;
     return formatExactConstant(value) ?? formatNumber(value, sig);
   }
@@ -9024,6 +9026,10 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     return marker;
   }
 
+  function bracketContainsZero(a, b) {
+    return (a <= 0 && b >= 0) || (b <= 0 && a >= 0);
+  }
+
   function refineZero(expr, xA, xB, env) {
     if (!expr || expr.compiled.kind !== 'explicit-y') return null;
     let a = xA;
@@ -9031,6 +9037,9 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     let fa = evaluateExplicitY(expr.compiled, a, env);
     let fb = evaluateExplicitY(expr.compiled, b, env);
     if (!finite(fa) || !finite(fb) || fa * fb > 0) return null;
+    if (bracketContainsZero(a, b) && evaluateExplicitY(expr.compiled, 0, env) === 0) {
+      return { x: 0, y: 0 };
+    }
     for (let i = 0; i < 32; i += 1) {
       const mid = (a + b) / 2;
       const fm = evaluateExplicitY(expr.compiled, mid, env);
@@ -9052,6 +9061,9 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     let fa = evaluateExplicitX(expr.compiled, a, env);
     let fb = evaluateExplicitX(expr.compiled, b, env);
     if (!finite(fa) || !finite(fb) || fa * fb > 0) return null;
+    if (bracketContainsZero(a, b) && evaluateExplicitX(expr.compiled, 0, env) === 0) {
+      return { x: 0, y: 0 };
+    }
     for (let i = 0; i < 32; i += 1) {
       const mid = (a + b) / 2;
       const fm = evaluateExplicitX(expr.compiled, mid, env);
@@ -9072,6 +9084,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     let da = derivativeAt(expr.compiled, a, env);
     let db = derivativeAt(expr.compiled, b, env);
     if (!finite(da) || !finite(db) || da * db > 0) return null;
+    if (bracketContainsZero(a, b) && derivativeAt(expr.compiled, 0, env) === 0) return 0;
     for (let i = 0; i < 60; i += 1) {
       const mid = (a + b) / 2;
       const dm = derivativeAt(expr.compiled, mid, env);
@@ -10839,7 +10852,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
   function tangentStatusText(info) {
     if (!info.ok) return { text: info.error, error: true };
     return {
-      text: `切点 (${formatCoord(info.x0)}, ${formatCoord(info.y0)}) · k=${formatCoord(info.slope)}`,
+      text: `切点 (${formatCoord(info.x0)}, ${formatCoord(info.y0)}) · k=${formatCoord(info.slope, false)}`,
       error: false
     };
   }
