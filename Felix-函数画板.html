@@ -9029,6 +9029,11 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     return (a <= 0 && b >= 0) || (b <= 0 && a >= 0);
   }
 
+  function rootResidualIsSmall(value, endpointScale) {
+    return finite(value) &&
+      Math.abs(value) <= 1e-6 * Math.max(Math.abs(endpointScale), 1e-300);
+  }
+
   function refineZero(expr, xA, xB, env) {
     if (!expr || expr.compiled.kind !== 'explicit-y') return null;
     let a = xA;
@@ -9039,6 +9044,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     if (bracketContainsZero(a, b) && evaluateExplicitY(expr.compiled, 0, env) === 0) {
       return { x: 0, y: 0 };
     }
+    const endpointScale = Math.max(Math.abs(fa), Math.abs(fb));
     for (let i = 0; i < 32; i += 1) {
       const mid = (a + b) / 2;
       const fm = evaluateExplicitY(expr.compiled, mid, env);
@@ -9049,7 +9055,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     }
     const x = (a + b) / 2;
     const y = evaluateExplicitY(expr.compiled, x, env);
-    if (!finite(y)) return null;
+    if (!rootResidualIsSmall(y, endpointScale)) return null;
     return { x, y };
   }
 
@@ -9063,6 +9069,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     if (bracketContainsZero(a, b) && evaluateExplicitX(expr.compiled, 0, env) === 0) {
       return { x: 0, y: 0 };
     }
+    const endpointScale = Math.max(Math.abs(fa), Math.abs(fb));
     for (let i = 0; i < 32; i += 1) {
       const mid = (a + b) / 2;
       const fm = evaluateExplicitX(expr.compiled, mid, env);
@@ -9073,7 +9080,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     }
     const y = (a + b) / 2;
     const x = evaluateExplicitX(expr.compiled, y, env);
-    if (!finite(x)) return null;
+    if (!rootResidualIsSmall(x, endpointScale)) return null;
     return { x, y };
   }
 
@@ -9084,6 +9091,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     let db = derivativeAt(expr.compiled, b, env);
     if (!finite(da) || !finite(db) || da * db > 0) return null;
     if (bracketContainsZero(a, b) && derivativeAt(expr.compiled, 0, env) === 0) return 0;
+    const endpointScale = Math.max(Math.abs(da), Math.abs(db));
     for (let i = 0; i < 60; i += 1) {
       const mid = (a + b) / 2;
       const dm = derivativeAt(expr.compiled, mid, env);
@@ -9092,7 +9100,9 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
       if (da * dm <= 0) { b = mid; db = dm; }
       else { a = mid; da = dm; }
     }
-    return (a + b) / 2;
+    const x = (a + b) / 2;
+    if (!rootResidualIsSmall(derivativeAt(expr.compiled, x, env), endpointScale)) return null;
+    return x;
   }
 
   function extremumIsZero(expr, x, y, env) {
@@ -9188,6 +9198,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     if (!state.pointsOn) return [];
     if (LITE_VARIANT && liteMotion) return [];
     const markers = [];
+    const invalidSegments = new Set();
     const bounds = visibleBounds();
 
     const params = getParamValues();
@@ -9213,7 +9224,10 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
             const yValue = a.y + t * (b.y - a.y);
             marker = { x: 0, y: yValue, sx: screenX(0), sy: screenY(yValue) };
             const refined = refineExplicitXZero(drawable.expr, a.y, b.y, env);
-            if (refined) {
+            if (!refined) {
+              marker = null;
+              invalidSegments.add(segment);
+            } else {
               marker.y = refined.y;
               marker.sy = screenY(refined.y);
             }
@@ -9225,7 +9239,10 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
               sy: screenY(0)
             };
             const refined = refineZero(drawable.expr, a.x, b.x, env);
-            if (refined) {
+            if (!refined) {
+              marker = null;
+              invalidSegments.add(segment);
+            } else {
               marker.x = refined.x;
               marker.sx = screenX(refined.x);
             }
@@ -9291,6 +9308,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     const segmentMaps = drawables.map((drawable) => {
       const map = new Map();
       for (const segment of drawable.segments) {
+        if (invalidSegments.has(segment)) continue;
         const minX = Math.min(segment.a.sx, segment.b.sx);
         const maxX = Math.max(segment.a.sx, segment.b.sx);
         const minY = Math.min(segment.a.sy, segment.b.sy);
