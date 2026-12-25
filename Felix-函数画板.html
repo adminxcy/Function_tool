@@ -2821,7 +2821,7 @@ math-field.editor-mathfield {
         <div class="syntax-card">
           <div><b>显式</b><code>y = sin x</code> 或直接写 <code>sin x</code></div>
           <div><b>垂直</b><code>x = y^2 - 2</code></div>
-          <div><b>课本写法</b><code>lg x</code>、<code>log_2 x</code>、<code>|x|</code>、<code>√x</code>、<code>arcsin x</code></div>
+          <div><b>课本写法</b><code>lg x</code>、<code>log(2, 8)</code>、<code>|x|</code>、<code>√x</code>、<code>arcsin x</code></div>
         </div>
       </section>
 
@@ -2832,7 +2832,7 @@ math-field.editor-mathfield {
           <li>乘号可省略：<code>2x</code>、<code>ab</code>、<code>(x + 1)(x - 1)</code>；函数名后留空格或加括号：<code>sin x</code> / <code>sin(x)</code>。单字母后面直接跟括号会按函数调用处理，未定义会提示；参数乘括号请写 <code>a·(x + 1)</code> 或 <code>a*(x + 1)</code>。</li>
           <li>分数用 123 页的 <code>a/b</code> 模板，也可以直接键入 <code>/</code>，结果卡片会排成课本中的分数线；幂用 123 页的 <code>aᵇ</code>（上标）键，也可以直接键入 <code>^</code>，例如 <code>x^2</code>、<code>x²</code>；<code>sin²x</code> 也可以直接输入。</li>
           <li>绝对值写 <code>|x|</code>；平方根写 <code>√x</code> 或 <code>√(x + 1)</code>；n 次根用 <code>ⁿ√</code> 模板，根指数和被开方数都能单独填。</li>
-          <li>常用对数写 <code>lg x</code>，自然对数写 <code>ln x</code>；以 a 为底写 <code>log_a x</code>，也可写 <code>log(a, x)</code>。数学键盘里的 <code>log</code> 会先选中底数，填完底数按 <code>↓</code> 再填真数。</li>
+          <li>常用对数写 <code>lg x</code>，自然对数写 <code>ln x</code>；以 a 为底请用数学键盘里的 <code>log</code> 按钮，它会先选中底数，填完底数按 <code>↓</code> 再填真数；也可直接写 <code>log(底数, 真数)</code>，例如 <code>log(2, 8)</code>。</li>
           <li>反三角函数写 <code>arcsin x</code>、<code>arccos x</code>、<code>arctan x</code>；三角函数默认使用弧度，可在“设置与文件”里切换为角度制。</li>
           <li>参数：没有被用到的单个字母（包括希腊字母）会自动生成滑块，大小写均可，例如 <code>a x^2 + k</code>、<code>α x^2 + β</code>。</li>
           <li><b>希腊字母</b>：键盘的 <code>αβ</code> 页提供 α…ω；它们和普通单字母一样作为参数生成滑块，点 <code>Aa</code> 可切换大写。小写 <code>π</code> 仍是圆周率常数，大写 <code>Π</code> 是独立参数。自定义函数名仍只支持拉丁字母。</li>
@@ -2851,7 +2851,7 @@ math-field.editor-mathfield {
           <summary>高中函数与常量</summary>
           <p><b>三角函数</b> sin cos tan</p>
           <p><b>反三角函数</b> arcsin arccos arctan</p>
-          <p><b>指数与对数</b> e^x ln lg log_a x</p>
+          <p><b>指数与对数</b> e^x ln lg log（底数用键盘 log 按钮）</p>
           <p><b>根式与绝对值</b> √x ∛x ⁿ√x |x|</p>
           <p><b>常量</b> π e；角度单位可在“设置与文件”里选择弧度或角度制。</p>
         </details>
@@ -6266,7 +6266,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
 
   function formatNumber(value, sig = 4) {
     if (!finite(value)) return '—';
-    if (Math.abs(value) < 1e-12) return '0';
+    if (Math.abs(value) < 1e-14) return '0';
     const abs = Math.abs(value);
     if (abs >= 1e7 || abs < 1e-5) {
       return value.toExponential(Math.max(1, Math.min(5, sig - 1)))
@@ -6351,7 +6351,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
   // aid only: calculations and hit-testing keep their full numeric precision.
   function formatExactConstant(value) {
     if (!finite(value)) return null;
-    if (Math.abs(value) < 1e-10) return '0';
+    if (Math.abs(value) < 1e-14) return '0';
     const tolerance = Math.max(1e-11, Math.abs(value) * 1e-9);
 
     for (let power = 1; power <= 3; power += 1) {
@@ -6378,7 +6378,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
 
   function formatPlain(value) {
     if (!finite(value)) return '';
-    if (Math.abs(value) < 1e-12) return '0';
+    if (Math.abs(value) < 1e-14) return '0';
     return String(Number(value.toPrecision(10)));
   }
 
@@ -6454,15 +6454,23 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     sqrt: { arity: [1, 1], fn: (a) => Math.sqrt(a[0]) },
     cbrt: { arity: [1, 1], fn: (a) => Math.cbrt(a[0]) },
     abs: { arity: [1, 1], fn: (a) => Math.abs(a[0]) },
-    ln: { arity: [1, 1], fn: (a) => Math.log(a[0]) },
-    lg: { arity: [1, 1], fn: (a) => Math.log10(a[0]) },
-    log: { arity: [2, 2], fn: (a) => Math.log(a[1]) / Math.log(a[0]) },
+    ln: { arity: [1, 1], fn: (a) => (finite(a[0]) && a[0] > 0 ? Math.log(a[0]) : NaN) },
+    lg: { arity: [1, 1], fn: (a) => (finite(a[0]) && a[0] > 0 ? Math.log10(a[0]) : NaN) },
+    log: {
+      arity: [2, 2],
+      fn: (a) => {
+        const base = a[0];
+        const argument = a[1];
+        if (!finite(base) || !finite(argument) || base <= 0 || base === 1 || argument <= 0) return NaN;
+        return Math.log(argument) / Math.log(base);
+      }
+    },
     root: {
       arity: [2, 2],
       fn: (a) => {
         const n = a[0];
         const x = a[1];
-        if (!n || !Number.isFinite(n) || !Number.isFinite(x)) return NaN;
+        if (!Number.isFinite(n) || !Number.isFinite(x) || n <= 0) return NaN;
         const rounded = Math.round(n);
         const odd = Math.abs(n - rounded) < 1e-10 && Math.abs(rounded % 2) === 1;
         if (x < 0) {
@@ -6578,8 +6586,14 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
       if (/[0-9.]/.test(ch)) {
         const match = /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(src.slice(i));
         if (!match) throw new Error(`第 ${i + 1} 个字符附近的数字格式不正确`);
-        tokens.push({ type: 'num', v: parseFloat(match[0]), pos: i });
-        i += match[0].length;
+        const rawNumber = match[0];
+        if (src[i + rawNumber.length] === '.') {
+          throw new Error(`第 ${i + 1} 个字符附近的数字格式不正确`);
+        }
+        const value = parseFloat(rawNumber);
+        if (!Number.isFinite(value)) throw new Error('数字超出可计算范围');
+        tokens.push({ type: 'num', v: value, pos: i });
+        i += rawNumber.length;
         continue;
       }
 
@@ -6720,7 +6734,16 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
       const base = this.primary();
       if (this.isOp('^')) {
         this.next();
-        return { t: 'bin', op: '^', a: base, b: this.unary() };
+        const exponent = this.unary();
+        if (base.t === 'bin' && base.op === '*' && base.implicitProduct) {
+          return {
+            t: 'bin',
+            op: '*',
+            a: base.a,
+            b: { t: 'bin', op: '^', a: base.b, b: exponent }
+          };
+        }
+        return { t: 'bin', op: '^', a: base, b: exponent };
       }
       return base;
     }
@@ -6770,6 +6793,9 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
           this.next();
           if (nextIsCall) return this.call(name);
           if (FUNCTIONS[name].arity[1] > 1) {
+            if (name === 'log') {
+              throw new Error('log 的底数请用数学键盘的 log 按钮填写；也可写成 log(底数, 真数)');
+            }
             throw new Error(`${name} 需要写成 ${name}_底数 参数 或 ${name}(底数, 参数)`);
           }
           // 课本写法 sin²x / sin^2 x：先读函数次幂，再读参数。
@@ -6815,7 +6841,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
                 ? { t: 'const', n: ch }
                 : { t: 'var', n: ch }
             );
-            return { t: 'bin', op: '*', a: factors[0], b: factors[1] };
+            return { t: 'bin', op: '*', a: factors[0], b: factors[1], implicitProduct: true };
           }
           throw new Error(`未知变量“${name}”；相邻字母相乘请直接写两个字母，或在函数名后加空格/括号`);
         }
@@ -6828,7 +6854,9 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
         this.next();
         const node = this.expression();
         this.expectOp(')');
-        return node;
+        return (node && node.t === 'bin' && node.op === '*' && node.implicitProduct)
+          ? { ...node, implicitProduct: false }
+          : node;
       }
 
       if (token.type === 'eof') throw new Error('表达式不完整');
@@ -6990,7 +7018,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
           case '-': return a - b;
           case '*': return a * b;
           case '/': return a / b;
-          case '^': return Math.pow(a, b);
+          case '^': return (a === 0 && b <= 0) ? NaN : Math.pow(a, b);
           default: return NaN;
         }
       }
@@ -8191,7 +8219,14 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     if (!(yMax > yMin)) { yMin -= 1; yMax += 1; }
     const xSpan = (xMax - xMin) * 1.16;
     const ySpan = (yMax - yMin) * 1.16;
-    const scale = clamp(Math.min(surface.w / xSpan, surface.h / ySpan) * 0.92, VIEW_MIN_SCALE, VIEW_MAX_SCALE);
+    const rawScale = Math.min(surface.w / xSpan, surface.h / ySpan) * 0.92;
+    if (!finite(rawScale) || rawScale < VIEW_MIN_SCALE || rawScale > VIEW_MAX_SCALE) {
+      state.box = null;
+      resetView();
+      toast('曲线超出可显示范围，已回到默认视野');
+      return;
+    }
+    const scale = rawScale;
     state.pinned = null;
     state.hover = null;
     state.box = null;
@@ -8676,6 +8711,25 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
       if (!finite(y0)) throw new Error('这个 x₀ 处函数没有定义');
       const slope = derivativeAt(compiled, x0, env);
       if (!finite(slope)) throw new Error('这个点的导数不存在');
+      const h = Math.max(1e-6, Math.abs(x0) * 1e-6);
+      const yL = evaluateExplicitY(compiled, x0 - h, env);
+      const yR = evaluateExplicitY(compiled, x0 + h, env);
+      if (!finite(yL) || !finite(yR)) throw new Error('这个点的导数不存在');
+      const left = (y0 - yL) / h;
+      const right = (yR - y0) / h;
+      const slopeScale = Math.max(1, Math.abs(left), Math.abs(right), Math.abs(slope));
+      if (Math.abs(left - right) > 1e-4 * slopeScale) {
+        throw new Error('这个点的导数不存在');
+      }
+      const h2 = h / 4;
+      const yL2 = evaluateExplicitY(compiled, x0 - h2, env);
+      const yR2 = evaluateExplicitY(compiled, x0 + h2, env);
+      if (!finite(yL2) || !finite(yR2)) throw new Error('这个点的导数不存在');
+      const refinedSlope = (yR2 - yL2) / (2 * h2);
+      if (!finite(refinedSlope) ||
+        Math.abs(refinedSlope - slope) > 1e-3 * Math.max(1, Math.abs(refinedSlope), Math.abs(slope))) {
+        throw new Error('这个点的导数不存在');
+      }
       return { ok: true, x0, y0, slope };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -8732,9 +8786,6 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     if (t < -0.0001 || t > 1.0001 || u < -0.0001 || u > 1.0001) return null;
     // 两条曲线共用采样顶点时，相邻线段会在端点“相交”。
     // 这不是一条新交点，忽略这种两端都落在端点上的情况，避免重合曲线被画成一串点。
-    const tAtEnd = t < 0.0004 || t > 0.9996;
-    const uAtEnd = u < 0.0004 || u > 0.9996;
-    if (tAtEnd && uAtEnd) return null;
     return {
       sx: x1 + t * (x2 - x1),
       sy: y1 + t * (y2 - y1),
@@ -8743,13 +8794,54 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     };
   }
 
+  function sharedEndpointIntersection(a, b) {
+    const close = (p, q) => {
+      const tolX = 1e-9 * Math.max(1, Math.abs(p.x), Math.abs(q.x));
+      const tolY = 1e-9 * Math.max(Math.abs(p.y), Math.abs(q.y), 1e-300);
+      return Math.abs(p.x - q.x) <= tolX && Math.abs(p.y - q.y) <= tolY;
+    };
+    const pairs = [
+      [a.a, a.b, b.a, b.b],
+      [a.a, a.b, b.b, b.a],
+      [a.b, a.a, b.a, b.b],
+      [a.b, a.a, b.b, b.a]
+    ];
+    for (const [sharedA, otherA, sharedB, otherB] of pairs) {
+      if (!close(sharedA, sharedB)) continue;
+      if (close(otherA, otherB)) continue;
+      return {
+        sx: (sharedA.sx + sharedB.sx) / 2,
+        sy: (sharedA.sy + sharedB.sy) / 2,
+        x: (sharedA.x + sharedB.x) / 2,
+        y: (sharedA.y + sharedB.y) / 2
+      };
+    }
+    return null;
+  }
+
+  function drawablesCoincide(a, b) {
+    if (a.kind !== b.kind || a.segments.length !== b.segments.length || !a.segments.length) return false;
+    const stride = Math.max(1, Math.floor(a.segments.length / 24));
+    for (let i = 0; i < a.segments.length; i += stride) {
+      const pairs = [[a.segments[i].a, b.segments[i].a], [a.segments[i].b, b.segments[i].b]];
+      for (const [p, q] of pairs) {
+        const tolX = 1e-9 * Math.max(1, Math.abs(p.x), Math.abs(q.x));
+        const tolY = 1e-9 * Math.max(Math.abs(p.y), Math.abs(q.y), 1e-300);
+        if (Math.abs(p.x - q.x) > tolX || Math.abs(p.y - q.y) > tolY) return false;
+      }
+    }
+    return true;
+  }
+
   function markerDistance(a, b) {
     return Math.hypot(a.sx - b.sx, a.sy - b.sy);
   }
 
   function addMarker(list, marker, threshold = 7) {
     for (const existing of list) {
-      if (markerDistance(existing, marker) <= threshold) {
+      const sameLevel = finite(existing.y) && finite(marker.y) &&
+        Math.abs(existing.y - marker.y) <= 1e-6 * Math.max(1, Math.abs(existing.y), Math.abs(marker.y));
+      if (markerDistance(existing, marker) <= threshold && sameLevel) {
         for (const tag of marker.tags) existing.tags.add(tag);
         for (const color of marker.colors) {
           if (!existing.colors.includes(color)) existing.colors.push(color);
@@ -8784,13 +8876,34 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     return { x, y };
   }
 
+  function refineExplicitXZero(expr, yA, yB, env) {
+    if (!expr || expr.compiled.kind !== 'explicit-x') return null;
+    let a = yA;
+    let b = yB;
+    let fa = evaluateExplicitX(expr.compiled, a, env);
+    let fb = evaluateExplicitX(expr.compiled, b, env);
+    if (!finite(fa) || !finite(fb) || fa * fb > 0) return null;
+    for (let i = 0; i < 32; i += 1) {
+      const mid = (a + b) / 2;
+      const fm = evaluateExplicitX(expr.compiled, mid, env);
+      if (!finite(fm)) return null;
+      if (fm === 0) { a = mid; b = mid; break; }
+      if (fa * fm <= 0) { b = mid; fb = fm; }
+      else { a = mid; fa = fm; }
+    }
+    const y = (a + b) / 2;
+    const x = evaluateExplicitX(expr.compiled, y, env);
+    if (!finite(x)) return null;
+    return { x, y };
+  }
+
   function refineDerivativeZero(expr, xA, xB, env) {
     let a = xA;
     let b = xB;
     let da = derivativeAt(expr.compiled, a, env);
     let db = derivativeAt(expr.compiled, b, env);
     if (!finite(da) || !finite(db) || da * db > 0) return null;
-    for (let i = 0; i < 30; i += 1) {
+    for (let i = 0; i < 60; i += 1) {
       const mid = (a + b) / 2;
       const dm = derivativeAt(expr.compiled, mid, env);
       if (!finite(dm)) return null;
@@ -8801,24 +8914,67 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     return (a + b) / 2;
   }
 
+  function extremumIsZero(expr, x, y, env) {
+    if (!finite(y)) return false;
+    const dx = Math.max(1e-6, Math.abs(x) * 1e-4);
+    const left = evaluateExplicitY(expr.compiled, x - dx, env);
+    const right = evaluateExplicitY(expr.compiled, x + dx, env);
+    const scales = [];
+    if (finite(left)) scales.push(Math.abs(left));
+    if (finite(right)) scales.push(Math.abs(right));
+    if (!scales.length) return false;
+    const localScale = Math.max(...scales);
+    return Math.abs(y) <= Number.EPSILON * 256 * localScale;
+  }
+
+  function domainBoundaryZero(expr, insideX, outsideX, env) {
+    if (!finite(evaluateExplicitY(expr.compiled, insideX, env)) ||
+      finite(evaluateExplicitY(expr.compiled, outsideX, env))) return null;
+    let lo = insideX;
+    let hi = outsideX;
+    for (let i = 0; i < 110; i += 1) {
+      const mid = (lo + hi) / 2;
+      if (finite(evaluateExplicitY(expr.compiled, mid, env))) lo = mid;
+      else hi = mid;
+    }
+    const ulp = Math.max(Number.MIN_VALUE, Math.abs(lo) * Number.EPSILON, Math.abs(hi) * Number.EPSILON);
+    const candidates = [lo, lo + ulp, lo + 2 * ulp, hi, hi - ulp, hi - 2 * ulp];
+    let best = null;
+    for (const candidate of candidates) {
+      const value = evaluateExplicitY(expr.compiled, candidate, env);
+      if (!finite(value) || Math.abs(value) > 1e-14) continue;
+      if (!best || Math.abs(value) < Math.abs(best.y)) best = { x: candidate, y: 0, value };
+    }
+    return best;
+  }
+
   function addExtremumMarkers(drawables, markers, env, bounds) {
-    const n = clamp(Math.round(surface.w * 0.4), 110, 320);
+    const n = clamp(Math.round(surface.w * 1.6), 720, 2600);
     for (const drawable of drawables) {
       if (drawable.kind !== 'explicit-y' || !drawable.expr) continue;
       const expr = drawable.expr;
-      let previous = null;
+      const samples = [];
+      let maxAbsSlope = 0;
       for (let i = 0; i <= n; i += 1) {
         const x = bounds.x0 + ((bounds.x1 - bounds.x0) * i) / n;
         const slope = derivativeAt(expr.compiled, x, env);
+        samples.push({ x, slope });
+        if (finite(slope)) maxAbsSlope = Math.max(maxAbsSlope, Math.abs(slope));
+      }
+      const slopeThreshold = Math.max(maxAbsSlope * 1e-9, 1e-300);
+      let previous = null;
+      for (const sample of samples) {
+        const x = sample.x;
+        const slope = sample.slope;
         if (!finite(slope)) {
           previous = null;
           continue;
         }
-        if (Math.abs(slope) <= 1e-7) continue;
+        if (Math.abs(slope) <= slopeThreshold) continue;
         if (previous) {
           let kind = null;
-          if (previous.slope > 1e-7 && slope < -1e-7) kind = 'maximum';
-          else if (previous.slope < -1e-7 && slope > 1e-7) kind = 'minimum';
+          if (previous.slope > slopeThreshold && slope < -slopeThreshold) kind = 'maximum';
+          else if (previous.slope < -slopeThreshold && slope > slopeThreshold) kind = 'minimum';
           if (kind) {
             const extremumX = refineDerivativeZero(expr, previous.x, x, env);
             if (extremumX != null) {
@@ -8827,12 +8983,13 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
                 const sx = screenX(extremumX);
                 const sy = screenY(y);
                 if (sx >= 0 && sx <= surface.w && sy >= 0 && sy <= surface.h) {
+                  const nearZero = extremumIsZero(expr, extremumX, y, env);
                   addMarker(markers, {
                     x: extremumX,
                     y,
                     sx,
                     sy,
-                    tags: new Set(['extremum', kind, ...(Math.abs(y) <= 1e-12 ? ['zero'] : [])]),
+                    tags: new Set(['extremum', kind, ...(nearZero ? ['zero'] : [])]),
                     colors: [drawable.color],
                     kind: 'extremum'
                   });
@@ -8854,35 +9011,49 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     const params = getParamValues();
     const env = makeParamEnv(params);
     for (const drawable of drawables) {
+      const sideways = drawable.kind === 'explicit-x';
       for (const segment of drawable.segments) {
         const a = segment.a;
         const b = segment.b;
+        const va = sideways ? a.x : a.y;
+        const vb = sideways ? b.x : b.y;
         let marker = null;
-        if (a.y === 0 && b.y === 0) {
+        if (va === 0 && vb === 0) {
           continue;
-        } else if (a.y === 0) {
-          marker = { x: a.x, y: 0, sx: a.sx, sy: screenY(0) };
-        } else if (b.y === 0) {
-          marker = { x: b.x, y: 0, sx: b.sx, sy: screenY(0) };
-        } else if ((a.y < 0 && b.y > 0) || (a.y > 0 && b.y < 0)) {
-          const t = -a.y / (b.y - a.y);
-          marker = {
-            x: a.x + t * (b.x - a.x),
-            y: 0,
-            sx: a.sx + t * (b.sx - a.sx),
-            sy: screenY(0)
-          };
-          if (drawable.kind === 'explicit-y') {
+        } else if (va === 0 || vb === 0) {
+          const point = va === 0 ? a : b;
+          marker = sideways
+            ? { x: 0, y: point.y, sx: screenX(0), sy: point.sy }
+            : { x: point.x, y: 0, sx: point.sx, sy: screenY(0) };
+        } else if ((va < 0 && vb > 0) || (va > 0 && vb < 0)) {
+          const t = -va / (vb - va);
+          if (sideways) {
+            const yValue = a.y + t * (b.y - a.y);
+            marker = { x: 0, y: yValue, sx: screenX(0), sy: screenY(yValue) };
+            const refined = refineExplicitXZero(drawable.expr, a.y, b.y, env);
+            if (refined) {
+              marker.y = refined.y;
+              marker.sy = screenY(refined.y);
+            }
+          } else {
+            marker = {
+              x: a.x + t * (b.x - a.x),
+              y: 0,
+              sx: a.sx + t * (b.sx - a.sx),
+              sy: screenY(0)
+            };
             const refined = refineZero(drawable.expr, a.x, b.x, env);
             if (refined) {
               marker.x = refined.x;
-              marker.y = refined.y;
               marker.sx = screenX(refined.x);
-              marker.sy = screenY(refined.y);
             }
           }
         }
         if (!marker) continue;
+        if (sideways) {
+          if (marker.y < bounds.y0 - 1e-9 || marker.y > bounds.y1 + 1e-9) continue;
+          if (marker.sy < 0 || marker.sy > surface.h) continue;
+        }
         if (marker.x < bounds.x0 - 1e-9 || marker.x > bounds.x1 + 1e-9) continue;
         if (marker.sx < 0 || marker.sx > surface.w) continue;
         addMarker(markers, {
@@ -8891,6 +9062,45 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
           colors: [drawable.color],
           kind: 'zero'
         });
+      }
+    }
+
+    const sampleStep = (bounds.x1 - bounds.x0) /
+      clamp(Math.round(surface.w * 1.6), 720, 2600);
+    for (const drawable of drawables) {
+      if (drawable.kind !== 'explicit-y' || !drawable.expr) continue;
+      for (const line of drawable.lines) {
+        if (line.length < 2) continue;
+        const first = line[0];
+        if (first.x > bounds.x0 + sampleStep * 1.5) {
+          const boundary = domainBoundaryZero(drawable.expr, first.x, first.x - sampleStep, env);
+          if (boundary) {
+            addMarker(markers, {
+              x: boundary.x,
+              y: 0,
+              sx: screenX(boundary.x),
+              sy: screenY(0),
+              tags: new Set(['zero']),
+              colors: [drawable.color],
+              kind: 'zero'
+            });
+          }
+        }
+        const last = line[line.length - 1];
+        if (last.x < bounds.x1 - sampleStep * 1.5) {
+          const boundary = domainBoundaryZero(drawable.expr, last.x, last.x + sampleStep, env);
+          if (boundary) {
+            addMarker(markers, {
+              x: boundary.x,
+              y: 0,
+              sx: screenX(boundary.x),
+              sy: screenY(0),
+              tags: new Set(['zero']),
+              colors: [drawable.color],
+              kind: 'zero'
+            });
+          }
+        }
       }
     }
 
@@ -8907,7 +9117,11 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
         const cx1 = Math.floor(maxX / 48);
         const cy0 = Math.floor(minY / 48);
         const cy1 = Math.floor(maxY / 48);
-        if ((cx1 - cx0 + 1) * (cy1 - cy0 + 1) > 12) continue;
+        const pad = 96;
+        if (maxX < -pad || minX > surface.w + pad || maxY < -pad || minY > surface.h + pad) continue;
+        const xb = cx1 - cx0 + 1;
+        const yb = cy1 - cy0 + 1;
+        if (!Number.isFinite(xb) || !Number.isFinite(yb) || xb < 1 || yb < 1 || xb * yb > 12) continue;
         for (let cx = cx0; cx <= cx1; cx += 1) {
           for (let cy = cy0; cy <= cy1; cy += 1) {
             const key = cx + ',' + cy;
@@ -8921,6 +9135,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
 
     for (let a = 0; a < drawables.length; a += 1) {
       for (let b = a + 1; b < drawables.length; b += 1) {
+        if (drawablesCoincide(drawables[a], drawables[b])) continue;
         const mapA = segmentMaps[a];
         const mapB = segmentMaps[b];
         const seen = new Set();
@@ -8933,7 +9148,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
               const pairKey = segA.a.x + ',' + segA.a.y + ':' + segB.a.x + ',' + segB.a.y;
               if (seen.has(pairKey)) continue;
               seen.add(pairKey);
-              const hit = lineIntersection(segA, segB);
+              const hit = sharedEndpointIntersection(segA, segB) || lineIntersection(segA, segB);
               if (!hit) continue;
               if (hit.sx < 0 || hit.sx > surface.w || hit.sy < 0 || hit.sy > surface.h) continue;
               if (hit.x < bounds.x0 || hit.x > bounds.x1) continue;
@@ -9497,6 +9712,12 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     try { field.menuItems = []; } catch (error) { /* 旧版组件没有菜单接口 */ }
     dom.mathEditorHost.appendChild(field);
     dom.editor = field;
+    // MathLive 默认把键入的 log 变成 \log_{#?}，会把输入的
+    // log(2, 8) 误当成底数。这里改成普通 \log，底数仍可用键盘的
+    // log 模板填写，同时保留 log(底数, 真数) 的直接写法。
+    try {
+      field.inlineShortcuts = { ...field.inlineShortcuts, log: '\\log' };
+    } catch (error) { /* 旧版组件没有该接口 */ }
 
     // 长按/右键不再打开 MathLive 的插入菜单；保留系统选择、复制和粘贴。
     const isInEditor = (event) => {
@@ -9688,6 +9909,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     text = text.replace(/\broot\(\(\)\)\(/g, 'sqrt(');
     text = text.replace(/\broot\(([^()]*)\)\(/g, 'root($1, ');
     text = text.replace(/\blog\s*_(?:\(([^()]*)\)|([A-Za-z0-9.]+))\s*\(/g, (match, parenthesized, simple) => `log(${parenthesized || simple}, `);
+    text = text.replace(/\blog\s*_\(\(([^()]*)\)\)/g, 'log($1)');
     text = text.replace(/-:/g, '/');
     text = mapGreekNames(text);
     return text.trim();
@@ -10928,7 +11150,6 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
       { label: 'z', latex: 'z' }, { label: 'x', latex: 'x' }, { label: 'c', latex: 'c' },
       { label: 'v', latex: 'v' }, { label: 'b', latex: 'b' }, { label: 'n', latex: 'n' },
       { label: 'm', latex: 'm' }, { label: ',', latex: ',' }, { label: '.', latex: '.' },
-      { label: '_', latex: '_' },
       { label: '←', action: 'left', cls: 'util span2' }, { label: '→', action: 'right', cls: 'util span2' },
       { label: 'C', action: 'clear', cls: 'util danger span2' }, { label: '↵', action: 'submit', cls: 'util span4' }
     ],
@@ -12266,7 +12487,9 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     const params = {};
     if (raw.params && typeof raw.params === 'object') {
       for (const [name, value] of Object.entries(raw.params).slice(0, 40)) {
-        if (!/^[A-Za-z]$/.test(name) || !value || typeof value !== 'object') continue;
+        const validName = /^[A-Za-z]$/.test(name) ||
+          (name.length === 1 && GREEK_CHAR_RE.test(name));
+        if (!validName || !value || typeof value !== 'object') continue;
         const min = finite(Number(value.min)) ? Number(value.min) : -5;
         const max = finite(Number(value.max)) ? Number(value.max) : 5;
         const step = finite(Number(value.step)) && Number(value.step) > 0 ? Number(value.step) : 0.1;
