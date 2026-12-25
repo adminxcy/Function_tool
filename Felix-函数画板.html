@@ -2147,10 +2147,19 @@ svg { display: block; }
 .keypad-tabs button { font-family: var(--mono); font-size: 9.5px; }
 .keypad-tabs button[data-keytab="functions"] { font-family: var(--math); font-size: 11px; }
 .keypad-tabs button[data-keytab="letters"] { font-family: var(--mono); letter-spacing: 0.06em; }
+.keypad-tabs button[data-keytab="greek"] { font-family: var(--math); font-size: 11px; }
 
 .keypad-grid.letters {
   grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 4px;
+}
+
+.keypad-grid.symbols {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.keypad-grid.greek {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
 .key-btn.span2 { grid-column: span 2; }
@@ -2819,18 +2828,19 @@ math-field.editor-mathfield {
       <section class="help-section">
         <h3>输入规则</h3>
         <ul class="help-list">
-          <li><b>二维输入</b>：输入行本身就是数学编辑器。<code>√</code> 插入平方根，<code>ⁿ√</code> 插入 n 次根；根号下可以直接输入数字或式子，插入后根指数会先被选中，直接输入指数后按 ↓ 到根号里面；也可以点根号左上角的小格改。<code>a/b</code> 插入分数，按 <code>↓</code> 跳到分数的下一格。</li>
+          <li><b>二维输入</b>：输入行本身就是数学编辑器。<code>√</code> 插入平方根，f(x) 页的 <code>ⁿ√</code> 插入 n 次根，根指数和被开方数都能直接点选修改；根号下可以直接输入数字或式子。123 页的 <code>a/b</code> 插入分数，分子和分母都能修改，填完分子后点分母格（物理键盘可按 Tab）继续。</li>
           <li>乘号可省略：<code>2x</code>、<code>ab</code>、<code>(x + 1)(x - 1)</code>；函数名后留空格或加括号：<code>sin x</code> / <code>sin(x)</code>。单字母后面直接跟括号会按函数调用处理，未定义会提示；参数乘括号请写 <code>a·(x + 1)</code> 或 <code>a*(x + 1)</code>。</li>
-          <li>分数可以用键盘的 <code>a/b</code> 模板，也可以直接键入 <code>/</code>，结果卡片会排成课本中的分数线；幂用 <code>aᵇ</code>（上标）键，也可以直接键入 <code>^</code>，例如 <code>x^2</code>、<code>x²</code>；<code>sin²x</code> 也可以直接输入。</li>
+          <li>分数用 123 页的 <code>a/b</code> 模板，也可以直接键入 <code>/</code>，结果卡片会排成课本中的分数线；幂用 123 页的 <code>aᵇ</code>（上标）键，也可以直接键入 <code>^</code>，例如 <code>x^2</code>、<code>x²</code>；<code>sin²x</code> 也可以直接输入。</li>
           <li>绝对值写 <code>|x|</code>；平方根写 <code>√x</code> 或 <code>√(x + 1)</code>；n 次根用 <code>ⁿ√</code> 模板，根指数和被开方数都能单独填。</li>
           <li>常用对数写 <code>lg x</code>，自然对数写 <code>ln x</code>；以 a 为底写 <code>log_a x</code>，也可写 <code>log(a, x)</code>。数学键盘里的 <code>log</code> 会先选中底数，填完底数按 <code>↓</code> 再填真数。</li>
           <li>反三角函数写 <code>arcsin x</code>、<code>arccos x</code>、<code>arctan x</code>；三角函数默认使用弧度，可在“设置与文件”里切换为角度制。</li>
-          <li>参数：没有被用到的单个字母会自动生成滑块，大小写均可，例如 <code>a x^2 + k</code>。</li>
-          <li><b>自定义函数</b>：用单个字母定义，例如 <code>f(x)=x^2</code>、<code>g(x)=sin x</code>，之后可写 <code>y=f(g(x))</code>。定义本身也会画出图像，并支持参数、定义域、数值表和导数/切线。函数名区分大小写，小写 <code>x/y/e</code> 不能作函数名，也不能和参数同名；要先定义再使用，定义里用 <code>x</code> 作自变量，不允许循环调用。</li>
+          <li>参数：没有被用到的单个字母（包括希腊字母）会自动生成滑块，大小写均可，例如 <code>a x^2 + k</code>、<code>α x^2 + β</code>。</li>
+          <li><b>希腊字母</b>：键盘的 <code>αβ</code> 页提供 α…ω；它们和普通单字母一样作为参数生成滑块，点 <code>Aa</code> 可切换大写。小写 <code>π</code> 仍是圆周率常数，大写 <code>Π</code> 是独立参数。自定义函数名仍只支持拉丁字母。</li>
+          <li><b>自定义函数</b>：用单个拉丁字母定义，例如 <code>f(x)=x^2</code>、<code>g(x)=sin x</code>，之后可写 <code>y=f(g(x))</code>。定义本身也会画出图像，并支持参数、定义域、数值表和导数/切线。函数名区分大小写，小写 <code>x/y/e</code> 不能作函数名，也不能和参数同名；要先定义再使用，定义里用 <code>x</code> 作自变量，不允许循环调用。</li>
           <li><b>数值结果</b>：没有 <code>x/y</code> 且含自定义函数调用的式子，例如 <code>f(3)</code>、<code>f(2)+1</code>，会显示数值结果而不画曲线；带 <code>y=</code> 时仍画水平线。</li>
-          <li><b>大小写</b>：在键盘右上角点 <code>Aa</code> 切换所有单字母键（包括 123 里的 x/y/e）；大写字母会原样进入输入框和参数，输入框里已有的旧内容不会自动改写。</li>
+          <li><b>大小写</b>：在键盘右上角点 <code>Aa</code> 切换所有单字母键（包括 123 里的 x/y/e 和 αβ 页的希腊字母）；大写字母会原样进入输入框和参数，输入框里已有的旧内容不会自动改写。</li>
           <li><b>删除结构</b>：在 <code>sin</code>、根号或分数的参数里按退格，会先删参数内容并保留空框；空结构再按一次才会删除整个结构。删掉输入框里最后一个结构后，输入行会清空并退出编辑。</li>
-          <li><b>符号范围</b>：符号栏只放当前能参与计算的符号，已补 <code>∛</code>、<code>|x|</code>、<code>eˣ</code>、<code>1/x</code>；<code>∞</code>、<code>i</code>、<code>°</code>、<code>∑</code>、<code>∫</code>、矩阵等当前不能运算的符号没有加入。</li>
+          <li><b>符号范围</b>：符号页只放比较、逻辑和条件分组符号；带固定 3 和 1 的 <code>∛</code>、<code>1/x</code> 快捷模板已经并入可编辑的 <code>ⁿ√</code> 和 <code>a/b</code>；<code>eˣ</code> 在 f(x) 页。<code>∞</code>、<code>i</code>、<code>°</code>、<code>∑</code>、<code>∫</code>、矩阵等当前不能运算的符号没有加入。</li>
           <li><b>缩放</b>：画布的缩放范围已扩大，可以继续放大看局部或缩小看全局；滚轮、双指和右侧按钮共用同一范围。</li>
           <li><b>长按与粘贴</b>：长按只用于选择、复制和粘贴，不再打开矩阵、积分等插入菜单；粘贴只接受当前能计算的符号，不支持的内容会提示并取消。</li>
           <li>定义域：在末尾加 <code>{条件}</code>，例如 <code>y = √x {x ≥ 0}</code>；多个条件用 <code>and</code>（键盘插入会显示为 <code>∧</code>）或逗号连接。</li>
@@ -2855,7 +2865,7 @@ math-field.editor-mathfield {
           <li><b>数值表</b>：在“⋯”的分析面板中打开，起止值与步长可以修改。</li>
           <li><b>精确常数显示</b>：坐标、关键点、数值表和数值结果若恰好是简单常数，会优先显示为 <code>π/2</code>、<code>e²</code>、<code>1/e</code> 这类形式；弧度制下，<code>sin/cos/tan</code> 表格（以及最外层直接使用 π 的表达式）默认按 π 的分数取点。</li>
           <li><b>参数</b>：面板滑块和画布左下角的参数条都能直接拖动；滑杆旁的播放键可自动变化，循环键可往复播放；点右侧箭头可修改范围。</li>
-          <li><b>数学键盘</b>：点输入行右侧的键盘按钮打开；手机点输入行时会自动打开。用 123 / f(x) / ABC / 符号切换按键；f(x) 里的函数、根号和分数会直接插入可填写的模板，点模板里的空格或按 ↓ 继续输入。点 log 后先填底数，再按 ↓ 填真数。</li>
+          <li><b>数学键盘</b>：点输入行右侧的键盘按钮打开；手机点输入行时会自动打开。用 123 / f(x) / ABC / αβ / 符号切换按键；123 里的分数、f(x) 里的函数和根号会直接插入可填写的模板，点模板里的空格继续输入，f(x) 里的模板也可以按 ↓ 切到下一格。点 log 后先填底数，再按 ↓ 填真数。</li>
         </ul>
       </section>
 
@@ -6405,6 +6415,28 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     e: Math.E
   });
 
+  // MathLive exports Greek letters as English names in ascii-math (alpha,
+  // varepsilon, Gamma…). Lowercase π stays the circle constant; uppercase Π is
+  // a normal Greek parameter, matching the existing e/E distinction.
+  const GREEK_NAME_MAP = Object.freeze({
+    alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε',
+    zeta: 'ζ', eta: 'η', theta: 'θ', iota: 'ι', kappa: 'κ', lambda: 'λ',
+    mu: 'μ', nu: 'ν', xi: 'ξ', omicron: 'ο', rho: 'ρ', sigma: 'σ', tau: 'τ',
+    upsilon: 'υ', phi: 'φ', varphi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω',
+    Alpha: 'Α', Beta: 'Β', Gamma: 'Γ', Delta: 'Δ', Epsilon: 'Ε', Zeta: 'Ζ',
+    Eta: 'Η', Theta: 'Θ', Iota: 'Ι', Kappa: 'Κ', Lambda: 'Λ', Mu: 'Μ', Nu: 'Ν',
+    Xi: 'Ξ', Omicron: 'Ο', Pi: 'Π', Rho: 'Ρ', Sigma: 'Σ', Tau: 'Τ', Upsilon: 'Υ',
+    Phi: 'Φ', Chi: 'Χ', Psi: 'Ψ', Omega: 'Ω'
+  });
+  const GREEK_NAME_KEYS = Object.keys(GREEK_NAME_MAP).sort((a, b) => b.length - a.length);
+  const GREEK_NAME_RE = new RegExp(`\\b(?:${GREEK_NAME_KEYS.join('|')})\\b`, 'g');
+  const GREEK_COMMAND_RE = new RegExp(`\\\\(${GREEK_NAME_KEYS.join('|')})\\b`, 'g');
+  const GREEK_CHAR_RE = /[\u0391-\u03A9\u03B1-\u03C9]/;
+
+  function mapGreekNames(text) {
+    return String(text).replace(GREEK_NAME_RE, (match) => GREEK_NAME_MAP[match] || match);
+  }
+
   const DEG = Math.PI / 180;
   let angleUnit = 'rad';
   const toRadians = (value) => (angleUnit === 'deg' ? value * DEG : value);
@@ -6516,7 +6548,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
 
   function normalizeSource(text) {
     let src = String(text)
-      .replace(/[πΠ]/g, ' pi ')
+      .replace(/π/g, ' pi ')
       .replace(/[×·⋅∗]/g, '*')
       .replace(/÷/g, '/')
       .replace(/[−–—]/g, '-')
@@ -6529,6 +6561,9 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
       .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => '^(' + Array.from(m).map((ch) => SUPERSCRIPT_DIGITS[ch]).join('') + ')')
       .replace(/∛/g, 'cbrt ')
       .replace(/√/g, 'sqrt ');
+    src = src.replace(/\\pi\b/g, ' pi ');
+    src = src.replace(GREEK_COMMAND_RE, (match, name) => GREEK_NAME_MAP[name] || match);
+    src = src.replace(GREEK_NAME_RE, (match) => GREEK_NAME_MAP[match] || match);
     src = convertAbsoluteBars(src);
     return src;
   }
@@ -6545,6 +6580,12 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
         if (!match) throw new Error(`第 ${i + 1} 个字符附近的数字格式不正确`);
         tokens.push({ type: 'num', v: parseFloat(match[0]), pos: i });
         i += match[0].length;
+        continue;
+      }
+
+      if (GREEK_CHAR_RE.test(ch)) {
+        tokens.push({ type: 'ident', v: ch, pos: i });
+        i += 1;
         continue;
       }
 
@@ -7194,10 +7235,6 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     const customNames = options.customNames || customFunctionNames;
     const allowUndefinedFunctions = Boolean(options.allowUndefinedFunctions);
     try {
-      if (/[θΘ]/.test(text)) {
-        throw new Error('函数作图中请用 x 作自变量（θ 只用于角度记号）');
-      }
-
       const { body, condition } = splitDomain(text);
       const formulaText = body.trim();
       if (!formulaText) throw new Error('表达式是空的');
@@ -9451,12 +9488,12 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     const allowedPasteCommands = new Set([
       'sin', 'cos', 'tan', 'arcsin', 'arccos', 'arctan', 'ln', 'lg', 'log',
       'sqrt', 'frac', 'left', 'right', 'placeholder', 'pi', 'cdot', 'times',
-      'div', 'le', 'ge', 'ne', 'land', 'lor'
+      'div', 'le', 'ge', 'ne', 'land', 'lor', ...Object.keys(GREEK_NAME_MAP)
     ]);
     const pastedUnsupported = (text) => {
       const commands = text.match(/\\[A-Za-z]+/g) || [];
       if (commands.some((command) => !allowedPasteCommands.has(command.slice(1)))) return true;
-      return /(?:∞|∫|∑|∏|∂|∇|α|β|γ|δ|ε|ζ|η|θ|λ|μ|ξ|ρ|σ|τ|φ|χ|ψ|ω|∈|∉|∪|∩|⊂|⊃|∀|∃|±|∓|°)/.test(text);
+      return /(?:∞|∫|∑|∏|∂|∇|∈|∉|∪|∩|⊂|⊃|∀|∃|±|∓|°)/.test(text);
     };
     const handleEditorPaste = (event) => {
       if (!isInEditor(event)) return;
@@ -9617,6 +9654,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     text = text.replace(/\broot\(([^()]*)\)\(/g, 'root($1, ');
     text = text.replace(/\blog\s*_(?:\(([^()]*)\)|([A-Za-z0-9.]+))\s*\(/g, (match, parenthesized, simple) => `log(${parenthesized || simple}, `);
     text = text.replace(/-:/g, '/');
+    text = mapGreekNames(text);
     return text.trim();
   }
 
@@ -10799,8 +10837,11 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     { id: 'numbers', label: '123' },
     { id: 'functions', label: 'f(x)' },
     { id: 'letters', label: 'ABC' },
+    { id: 'greek', label: 'αβ' },
     { id: 'symbols', label: '符号' }
   ];
+
+  const GREEK_LETTERS = 'αβγδεζηθικλμνξοπρστυφχψω'.split('');
 
   const KEYPAD_LAYOUTS = {
     numbers: [
@@ -10811,7 +10852,8 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
       { label: '×', latex: '\\times', cls: 'op' }, { label: 'aᵇ', template: '^{\\placeholder{}}', cls: 'op' },
       { label: 'x', latex: 'x', cls: 'math' }, { label: 'y', latex: 'y', cls: 'math' },
       { label: '1', latex: '1' }, { label: '2', latex: '2' }, { label: '3', latex: '3' },
-      { label: '−', latex: '-', cls: 'op' }, { label: 'π', latex: '\\pi', cls: 'math' },
+      { label: '−', latex: '-', cls: 'op' },
+      { label: 'a/b', template: '\\frac{\\placeholder{}}{\\placeholder{}}', cls: 'op' },
       { label: 'e', latex: 'e', cls: 'math' }, { label: 'C', action: 'clear', cls: 'util danger' },
       { label: '0', latex: '0' }, { label: '.', latex: '.' }, { label: '+', latex: '+', cls: 'op' },
       { label: '=', latex: '=', cls: 'op' },
@@ -10828,13 +10870,13 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
       { label: '⌫', action: 'backspace', cls: 'util' },
       { label: '√', template: '\\sqrt{\\placeholder{}}', cls: 'func math' },
       { label: 'ⁿ√', template: '\\sqrt[\\placeholder{}]{\\placeholder{}}', cls: 'func math' },
-      { label: 'a/b', template: '\\frac{\\placeholder{}}{\\placeholder{}}', cls: 'func math' },
       { label: 'ln', template: '\\ln\\left(\\placeholder{}\\right)', cls: 'func' },
       { label: 'lg', template: '\\lg\\left(\\placeholder{}\\right)', cls: 'func' },
       { label: 'log', template: '\\log_{\\placeholder{}}\\left(\\placeholder{}\\right)', cls: 'func' },
       { label: '|x|', template: '\\left|\\placeholder{}\\right|', cls: 'func' },
+      { label: 'eˣ', template: 'e^{\\placeholder{}}', cls: 'func math' },
       { label: 'C', action: 'clear', cls: 'util danger' },
-      { label: '(', latex: '(' }, { label: ')', latex: ')' }, { label: 'aᵇ', template: '^{\\placeholder{}}', cls: 'op' },
+      { label: '(', latex: '(' }, { label: ')', latex: ')' },
       { label: '↓', action: 'next-field', cls: 'util' },
       { label: '←', action: 'left', cls: 'util' }, { label: '→', action: 'right', cls: 'util' },
       { label: '↵', action: 'submit', cls: 'util' }
@@ -10855,19 +10897,21 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
       { label: '←', action: 'left', cls: 'util span2' }, { label: '→', action: 'right', cls: 'util span2' },
       { label: 'C', action: 'clear', cls: 'util danger span2' }, { label: '↵', action: 'submit', cls: 'util span4' }
     ],
+    greek: [
+      ...GREEK_LETTERS.map((letter) => ({ label: letter, latex: letter, cls: 'math' })),
+      { label: '⌫', action: 'backspace', cls: 'util' },
+      { label: '←', action: 'left', cls: 'util' }, { label: '→', action: 'right', cls: 'util' },
+      { label: '↵', action: 'submit', cls: 'util' }
+    ],
     symbols: [
       { label: '≤', latex: '\\le', cls: 'op' }, { label: '≥', latex: '\\ge', cls: 'op' },
       { label: '<', latex: '<', cls: 'op' }, { label: '>', latex: '>', cls: 'op' },
       { label: '=', latex: '=', cls: 'op' }, { label: '≠', latex: '\\ne', cls: 'op' },
       { label: '⌫', action: 'backspace', cls: 'util' },
       { label: '{ }', template: '\\left\\{\\placeholder{}\\right\\}', cls: 'util' },
-      { label: '(', latex: '(' }, { label: ')', latex: ')' },
-      { label: ',', latex: ',' }, { label: '∛', template: '\\sqrt[3]{\\placeholder{}}', cls: 'func math' }, { label: 'π', latex: '\\pi', cls: 'math' },
-      { label: 'e', latex: 'e', cls: 'math' },
       { label: 'and', latex: '\\land', cls: 'util' }, { label: 'or', latex: '\\lor', cls: 'util' },
-      { label: '|x|', template: '\\left|\\placeholder{}\\right|', cls: 'func' }, { label: 'eˣ', template: 'e^{\\placeholder{}}', cls: 'func math' },
-      { label: '1/x', template: '\\frac{1}{\\placeholder{}}', cls: 'func math' }, { label: '←', action: 'left', cls: 'util' },
-      { label: '→', action: 'right', cls: 'util' }
+      { label: '←', action: 'left', cls: 'util' }, { label: '→', action: 'right', cls: 'util' },
+      { label: '↵', action: 'submit', cls: 'util span2' }
     ]
   };
 
@@ -10880,15 +10924,17 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
   function renderKeypadGrid() {
     const keys = KEYPAD_LAYOUTS[state.keypadTab] || KEYPAD_LAYOUTS.numbers;
     const isLetters = state.keypadTab === 'letters';
-    dom.keypadGrid.className = 'keypad-grid' + (isLetters ? ' letters' : '');
+    const isSymbols = state.keypadTab === 'symbols';
+    const isGreek = state.keypadTab === 'greek';
+    dom.keypadGrid.className = 'keypad-grid' + (isLetters ? ' letters' : '') + (isSymbols ? ' symbols' : '') + (isGreek ? ' greek' : '');
     if (dom.keypadCase) {
-      const showCase = isLetters || state.keypadTab === 'numbers';
+      const showCase = isLetters || isGreek || state.keypadTab === 'numbers';
       dom.keypadCase.hidden = !showCase;
       dom.keypadCase.classList.toggle('active', state.lettersUpper);
       dom.keypadCase.setAttribute('aria-pressed', String(state.lettersUpper));
     }
     dom.keypadGrid.innerHTML = keys.map((key) => {
-      const upper = state.lettersUpper && key.latex != null && /^[a-z]$/.test(key.latex);
+      const upper = state.lettersUpper && key.latex != null && (/^[a-z]$/.test(key.latex) || /^[α-ω]$/.test(key.latex));
       const label = upper ? key.label.toUpperCase() : key.label;
       const latex = upper ? key.latex.toUpperCase() : key.latex;
       const classes = ['key-btn'];
