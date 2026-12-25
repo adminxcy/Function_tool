@@ -2520,6 +2520,7 @@ math-field.editor-mathfield {
 .settings-check input { width: 17px; height: 17px; accent-color: var(--accent); }
 .settings-hint { margin: 5px 0 9px; color: var(--ink-faint); font-size: 9.5px; line-height: 1.55; }
 .settings-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.share-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin-bottom: 4px; }
 .settings-action {
   display: flex;
   align-items: center;
@@ -2535,8 +2536,58 @@ math-field.editor-mathfield {
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 .settings-action:hover { color: var(--ink); background: var(--card); border-color: rgba(217, 86, 47, 0.34); }
+.settings-action:disabled { opacity: 0.45; cursor: default; }
 .settings-action svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .settings-reset { margin-top: 10px; font-size: 10.5px; }
+
+/* Share code */
+.share-modal { width: min(600px, 100%); }
+.share-body { display: flex; flex-direction: column; gap: 10px; }
+.share-label { color: var(--ink-soft); font-size: 11px; font-weight: 600; }
+.share-code {
+  width: 100%;
+  min-height: 150px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: rgba(255, 253, 248, 0.86);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.55;
+  word-break: break-all;
+  resize: vertical;
+}
+.share-code:focus { outline: 2px solid rgba(217, 86, 47, 0.55); outline-offset: 1px; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-preview {
+  padding: 10px 12px;
+  color: var(--ink-soft);
+  background: rgba(23, 38, 31, 0.045);
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  font-size: 10.5px;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+.share-status { min-height: 16px; margin: 0; color: var(--ink-faint); font-size: 10.5px; line-height: 1.5; }
+.share-status.error { color: #b23a2f; }
+.share-foot-actions { display: flex; align-items: center; gap: 8px; }
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 14px;
+  color: #fffdf8;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  font-size: 10.5px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.btn-primary:hover { background: var(--ink); border-color: var(--ink); }
+.btn-primary:disabled, .btn-secondary:disabled { opacity: 0.45; cursor: default; }
 
 /* Color picker */
 .color-modal { width: min(360px, 100%); }
@@ -2876,7 +2927,7 @@ math-field.editor-mathfield {
           <li><b>列表操作</b>：每行可复制、改颜色、隐藏；点“⋯”可设置曲线标签。标签设置打开后会显示在曲线旁，可在“设置与文件”中整体关闭。</li>
           <li><b>撤销与重做</b>：函数面板标题右侧有撤销/重做按钮；不在输入框里时可用 Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y。</li>
           <li><b>视图</b>：右侧按钮可适应曲线、框选放大、放大/缩小或回到原点。</li>
-          <li><b>设置与文件</b>：右上角滑杆按钮可切换弧度/角度、显示网格/坐标轴/曲线标签，并导出图片、复制公式、导出或导入图形文件。导入会替换当前画板。</li>
+          <li><b>设置与文件</b>：右上角滑杆按钮可切换弧度/角度、显示网格/坐标轴/曲线标签，并导出图片、复制公式、导出或导入图形文件。导入图形文件会替换当前画板。这里还可以勾选公式、参数、视野和显示设置，复制成单行分享码；导入分享码时按勾选内容应用，未包含的部分保持不变。</li>
         </ul>
       </section>
 
@@ -2968,11 +3019,57 @@ math-field.editor-mathfield {
         <p class="settings-hint">导出图形会保存当前公式、参数、设置和视野；导入会替换当前画板。</p>
       </section>
 
+      <section class="settings-section">
+        <h3>分享码</h3>
+        <div class="share-options">
+          <label class="settings-check"><input type="checkbox" id="shareIncludeExpressions" checked><span>公式</span></label>
+          <label class="settings-check"><input type="checkbox" id="shareIncludeParams" checked><span>参数设置</span></label>
+          <label class="settings-check"><input type="checkbox" id="shareIncludeView" checked><span>当前视野</span></label>
+          <label class="settings-check"><input type="checkbox" id="shareIncludeSettings" checked><span>显示与角度设置</span></label>
+        </div>
+        <div class="settings-actions">
+          <button type="button" class="settings-action" id="btnCopyShareCode"><svg viewBox="0 0 24 24"><use href="#i-copy"/></svg><span>复制分享码</span></button>
+          <button type="button" class="settings-action" id="btnOpenShareImport"><svg viewBox="0 0 24 24"><use href="#i-upload"/></svg><span>导入分享码</span></button>
+        </div>
+        <p class="settings-hint">分享码是一段可粘贴的单行文本，不联网。公式包含自定义函数、颜色、标签和隐藏状态；显示与角度设置包含关键点开关。不选公式时，参数只更新当前画板中同名的参数。</p>
+      </section>
+
       <button type="button" class="text-action settings-reset" id="btnSettingsReset">恢复默认设置</button>
     </div>
     <div class="modal-foot">
       <span class="table-foot-note">所有操作仅在本地完成</span>
       <button type="button" class="btn-secondary" data-close="toolsLayer">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-layer" id="shareLayer" hidden>
+  <div class="modal share-modal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">分享与导入</div>
+        <h2 id="shareTitle">分享码</h2>
+      </div>
+      <button type="button" class="modal-close" data-close="shareLayer" aria-label="关闭分享码">
+        <svg viewBox="0 0 24 24"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="modal-body share-body">
+      <label class="share-label" for="shareCodeInput">粘贴 FELIX1 开头的分享码</label>
+      <textarea id="shareCodeInput" class="share-code" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="FELIX1.z.…"></textarea>
+      <div class="share-actions">
+        <button type="button" class="btn-secondary" id="btnPasteShareCode">从剪贴板粘贴</button>
+        <button type="button" class="btn-primary" id="btnDecodeShareCode">检查内容</button>
+      </div>
+      <div class="share-preview" id="sharePreview" hidden></div>
+      <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div class="modal-foot">
+      <span class="table-foot-note">只在本机解析，不联网、不上传</span>
+      <div class="share-foot-actions">
+        <button type="button" class="btn-secondary" data-close="shareLayer">取消</button>
+        <button type="button" class="btn-primary" id="btnApplyShareCode" hidden>确认导入</button>
+      </div>
     </div>
   </div>
 </div>
@@ -7745,6 +7842,19 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     btnExportState: $('#btnExportState'),
     btnImportState: $('#btnImportState'),
     importStateFile: $('#importStateFile'),
+    shareIncludeExpressions: $('#shareIncludeExpressions'),
+    shareIncludeParams: $('#shareIncludeParams'),
+    shareIncludeView: $('#shareIncludeView'),
+    shareIncludeSettings: $('#shareIncludeSettings'),
+    btnCopyShareCode: $('#btnCopyShareCode'),
+    btnOpenShareImport: $('#btnOpenShareImport'),
+    shareLayer: $('#shareLayer'),
+    shareCodeInput: $('#shareCodeInput'),
+    btnPasteShareCode: $('#btnPasteShareCode'),
+    btnDecodeShareCode: $('#btnDecodeShareCode'),
+    btnApplyShareCode: $('#btnApplyShareCode'),
+    sharePreview: $('#sharePreview'),
+    shareStatus: $('#shareStatus'),
     btnSettingsReset: $('#btnSettingsReset'),
     helpLayer: $('#helpLayer'),
     tableLayer: $('#tableLayer'),
@@ -7868,6 +7978,12 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     pending: null,
     timer: 0
   };
+
+  let sharePending = null;
+  let shareCrcTable = null;
+  const SHARE_PREFIX = 'FELIX1';
+  const SHARE_MAX_JSON_BYTES = 256 * 1024;
+  const SHARE_MAX_CODE_CHARS = 400 * 1024;
 
   let paramPlayback = null;
 
@@ -12200,7 +12316,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
    * ------------------------------------------------------------------ */
 
   function modalFocusable(layer) {
-    return $$('button:not([disabled]), input:not([disabled]), [href], summary', layer).filter((el) => el.offsetParent !== null);
+    return $$('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [href], summary', layer).filter((el) => el.offsetParent !== null);
   }
 
   function openModal(layer, focusSelector = null) {
@@ -12436,6 +12552,425 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     toast(ok ? `已复制 ${state.exprs.length} 条公式` : '复制失败，请手动选择公式');
   }
 
+  function shareCrc32(bytes) {
+    if (!shareCrcTable) {
+      shareCrcTable = new Uint32Array(256);
+      for (let i = 0; i < 256; i += 1) {
+        let value = i;
+        for (let bit = 0; bit < 8; bit += 1) {
+          value = (value & 1) ? (0xedb88320 ^ (value >>> 1)) : (value >>> 1);
+        }
+        shareCrcTable[i] = value >>> 0;
+      }
+    }
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i += 1) {
+      crc = (crc >>> 8) ^ shareCrcTable[(crc ^ bytes[i]) & 0xff];
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function bytesToBase64Url(bytes) {
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToBytes(text) {
+    if (!/^[A-Za-z0-9_-]+$/.test(text) || text.length % 4 === 1) {
+      throw new Error('分享码内容损坏');
+    }
+    const padded = text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (text.length % 4)) % 4);
+    let binary;
+    try {
+      binary = atob(padded);
+    } catch (error) {
+      throw new Error('分享码内容损坏');
+    }
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  async function compressShareBytes(bytes) {
+    if (typeof CompressionStream !== 'function') return null;
+    try {
+      const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async function readStreamWithLimit(stream, limit) {
+    const reader = stream.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value) continue;
+        total += value.length;
+        if (total > limit) {
+          await reader.cancel();
+          throw new Error('分享码解压后过大');
+        }
+        chunks.push(value);
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message === '分享码解压后过大') throw error;
+      throw new Error('分享码内容损坏');
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.length;
+    }
+    return bytes;
+  }
+
+  async function decompressShareBytes(bytes) {
+    if (typeof DecompressionStream !== 'function') {
+      throw new Error('当前浏览器不支持解压分享码');
+    }
+    let stream;
+    try {
+      stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+    } catch (error) {
+      throw new Error('分享码内容损坏');
+    }
+    return readStreamWithLimit(stream, SHARE_MAX_JSON_BYTES);
+  }
+
+  async function encodeSharePayload(payload) {
+    const json = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(json);
+    if (bytes.length > SHARE_MAX_JSON_BYTES) {
+      throw new Error('分享内容过大，请减少勾选内容或改用导出图形文件');
+    }
+    const checksum = shareCrc32(bytes).toString(16).padStart(8, '0');
+    const compressed = await compressShareBytes(bytes);
+    let mode = 'j';
+    let body = bytes;
+    if (compressed && compressed.length < bytes.length) {
+      mode = 'z';
+      body = compressed;
+    }
+    const code = `${SHARE_PREFIX}.${mode}.${checksum}.${bytesToBase64Url(body)}`;
+    if (code.length > SHARE_MAX_CODE_CHARS) {
+      throw new Error('分享码过长，请减少勾选内容或改用导出图形文件');
+    }
+    return code;
+  }
+
+  function cleanShareCodeInput(input) {
+    let text = String(input || '').trim();
+    if (!text) return '';
+    if (/^```[^\n]*\n/.test(text)) {
+      text = text.replace(/^```[^\n]*\n/, '').replace(/\n?```$/, '');
+    } else {
+      text = text.replace(/^```/, '').replace(/```$/, '');
+    }
+    text = text.replace(/^["'`]+|["'`]+$/g, '');
+    return text.replace(/\s+/g, '');
+  }
+
+  async function decodeShareCode(input) {
+    const text = cleanShareCodeInput(input);
+    if (!text) throw new Error('请先粘贴分享码');
+    if (text.length > SHARE_MAX_CODE_CHARS) throw new Error('分享码过长');
+    const parts = text.split('.');
+    if (parts.length !== 4 || parts[0].toUpperCase() !== SHARE_PREFIX) {
+      throw new Error('这不是函数画板的分享码');
+    }
+    const mode = parts[1].toLowerCase();
+    if (mode !== 'z' && mode !== 'j') throw new Error('分享码格式不支持');
+    const checksum = parts[2].toLowerCase();
+    if (!/^[0-9a-f]{8}$/.test(checksum)) throw new Error('分享码内容损坏');
+    let raw = base64UrlToBytes(parts[3]);
+    if (mode === 'z') raw = await decompressShareBytes(raw);
+    if (raw.length > SHARE_MAX_JSON_BYTES) throw new Error('分享码内容过大');
+    if (shareCrc32(raw).toString(16).padStart(8, '0') !== checksum) {
+      throw new Error('分享码校验失败，可能复制不完整');
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw));
+    } catch (error) {
+      throw new Error('分享码内容不是有效的画板数据');
+    }
+    return normalizeSharePayload(parsed);
+  }
+
+  function buildSharePayload(include) {
+    const snapshot = snapshotState();
+    const data = {};
+    if (include.expressions) data.expressions = snapshot.exprs;
+    if (include.params) data.params = snapshot.params;
+    if (include.settings) {
+      data.settings = snapshot.settings;
+      data.pointsOn = snapshot.pointsOn;
+    }
+    if (include.view) {
+      data.view = { cx: state.view.cx, cy: state.view.cy, scale: state.view.scale };
+    }
+    return { format: 'felix-share', version: 1, include, data };
+  }
+
+  function normalizeSharePayload(raw) {
+    if (!raw || typeof raw !== 'object') throw new Error('分享码内容不是画板数据');
+    if (raw.format !== 'felix-share') throw new Error('这不是函数画板的分享码');
+    if (raw.version !== 1) throw new Error('分享码版本不支持');
+    const includeRaw = raw.include && typeof raw.include === 'object' ? raw.include : {};
+    const include = {
+      expressions: includeRaw.expressions === true,
+      params: includeRaw.params === true,
+      view: includeRaw.view === true,
+      settings: includeRaw.settings === true
+    };
+    if (!Object.values(include).some(Boolean)) throw new Error('分享码没有包含可导入内容');
+    const data = raw.data && typeof raw.data === 'object' ? raw.data : {};
+    const fake = { format: 'felix-function-board', version: 1 };
+    if (include.expressions) {
+      if (!Array.isArray(data.expressions)) throw new Error('分享码缺少公式内容');
+      fake.expressions = data.expressions;
+    }
+    if (include.params) {
+      if (!data.params || typeof data.params !== 'object') throw new Error('分享码缺少参数内容');
+      fake.params = data.params;
+    }
+    if (include.settings) {
+      if (!data.settings || typeof data.settings !== 'object') throw new Error('分享码缺少设置内容');
+      fake.settings = data.settings;
+      fake.pointsOn = Boolean(data.pointsOn);
+    }
+    if (include.view) {
+      if (!data.view || typeof data.view !== 'object') throw new Error('分享码缺少视野内容');
+      fake.view = data.view;
+    }
+    const normalized = normalizeImportedSnapshot(fake);
+    if (include.view && !normalized.view) throw new Error('分享码的视野数据无效');
+    return {
+      include,
+      snapshot: normalized.snapshot,
+      view: include.view ? normalized.view : null
+    };
+  }
+
+  function readShareSelection() {
+    return {
+      expressions: Boolean(dom.shareIncludeExpressions.checked),
+      params: Boolean(dom.shareIncludeParams.checked),
+      view: Boolean(dom.shareIncludeView.checked),
+      settings: Boolean(dom.shareIncludeSettings.checked)
+    };
+  }
+
+  function describeShareImport(share) {
+    const include = share.include;
+    const lines = [];
+    lines.push('分享码包含：');
+    lines.push(`公式：${include.expressions ? `${share.snapshot.exprs.length} 条` : '不包含'}`);
+    lines.push(`参数设置：${include.params ? `${Object.keys(share.snapshot.params).length} 个` : '不包含'}`);
+    lines.push(`当前视野：${include.view ? '包含' : '不包含'}`);
+    lines.push(`显示与角度设置：${include.settings ? '包含（含关键点开关）' : '不包含'}`);
+    lines.push('');
+    if (include.expressions) {
+      lines.push(include.params
+        ? '导入后会替换当前全部公式和参数设置。'
+        : '导入后会替换当前全部公式；参数沿用当前同名设置，新参数使用默认值。');
+      if (!include.settings) lines.push('显示、角度和关键点设置保持当前不变。');
+      if (!include.view) lines.push('当前视野保持当前不变。');
+    } else {
+      lines.push('当前公式不会改变。');
+      if (include.params) {
+        const incoming = Object.keys(share.snapshot.params);
+        const matching = incoming.filter((name) => Object.prototype.hasOwnProperty.call(state.params, name));
+        lines.push(matching.length
+          ? `参数设置会更新当前画板中同名的 ${matching.length} 个参数，其余参数保持不变。`
+          : '当前画板没有同名参数，参数设置不会生效。');
+      }
+      if (include.settings) lines.push('显示、角度和关键点设置会被更新。');
+      if (include.view) lines.push('当前视野会被更新。');
+    }
+    return lines.join('\n');
+  }
+
+  function applySharePayload(share) {
+    const include = share.include;
+    const current = snapshotState();
+    const changedBoard = include.expressions || include.params || include.settings;
+    if (changedBoard) {
+      let nextParams = current.params;
+      if (include.params) {
+        nextParams = include.expressions
+          ? share.snapshot.params
+          : { ...current.params, ...share.snapshot.params };
+      }
+      restoreSnapshot({
+        exprs: include.expressions ? share.snapshot.exprs : current.exprs,
+        params: nextParams,
+        settings: include.settings ? share.snapshot.settings : current.settings,
+        pointsOn: include.settings ? share.snapshot.pointsOn : current.pointsOn
+      });
+    }
+    if (include.view) setView(share.view);
+    state.pinned = null;
+    state.hover = null;
+    if (!include.view) requestBaseDraw();
+    if (changedBoard) recordHistoryNow();
+    if (state.modal === dom.shareLayer) closeModal(dom.shareLayer);
+    toast('已导入分享码');
+  }
+
+  function setShareStatus(message, isError = false) {
+    if (!dom.shareStatus) return;
+    dom.shareStatus.textContent = message || '';
+    dom.shareStatus.classList.toggle('error', Boolean(isError));
+  }
+
+  function resetShareModal() {
+    sharePending = null;
+    if (dom.shareCodeInput) dom.shareCodeInput.value = '';
+    if (dom.sharePreview) {
+      dom.sharePreview.hidden = true;
+      dom.sharePreview.textContent = '';
+    }
+    if (dom.btnApplyShareCode) {
+      dom.btnApplyShareCode.hidden = true;
+      dom.btnApplyShareCode.disabled = false;
+    }
+    if (dom.btnDecodeShareCode) dom.btnDecodeShareCode.disabled = false;
+    setShareStatus('');
+  }
+
+  function openShareImportModal() {
+    if (state.modal === dom.toolsLayer) closeModal(dom.toolsLayer);
+    resetShareModal();
+    openModal(dom.shareLayer, '#shareCodeInput');
+  }
+
+  function showShareCodeFallback(code) {
+    if (state.modal === dom.toolsLayer) closeModal(dom.toolsLayer);
+    resetShareModal();
+    dom.shareCodeInput.value = code;
+    openModal(dom.shareLayer, '#shareCodeInput');
+    setShareStatus('自动复制失败，请全选文本框中的分享码后手动复制。', true);
+    window.setTimeout(() => {
+      if (!dom.shareCodeInput) return;
+      dom.shareCodeInput.focus();
+      dom.shareCodeInput.select();
+    }, 50);
+  }
+
+  async function copyShareCodeFromSelection() {
+    const include = readShareSelection();
+    if (!Object.values(include).some(Boolean)) {
+      toast('请至少勾选一项要保存的内容');
+      return;
+    }
+    if (dom.btnCopyShareCode) dom.btnCopyShareCode.disabled = true;
+    try {
+      const code = await encodeSharePayload(buildSharePayload(include));
+      const ok = await copyTextToClipboard(code);
+      if (ok) toast(`已复制分享码（${code.length} 个字符）`);
+      else showShareCodeFallback(code);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : '生成分享码失败');
+    } finally {
+      if (dom.btnCopyShareCode) dom.btnCopyShareCode.disabled = false;
+    }
+  }
+
+  function clearSharePreview() {
+    sharePending = null;
+    if (dom.sharePreview) {
+      dom.sharePreview.hidden = true;
+      dom.sharePreview.textContent = '';
+    }
+    if (dom.btnApplyShareCode) {
+      dom.btnApplyShareCode.hidden = true;
+      dom.btnApplyShareCode.disabled = true;
+    }
+  }
+
+  async function inspectShareCode() {
+    if (!dom.shareCodeInput) return;
+    if (!dom.shareCodeInput.value.trim()) {
+      clearSharePreview();
+      setShareStatus('请先粘贴分享码', true);
+      return;
+    }
+    clearSharePreview();
+    setShareStatus('正在检查分享码…');
+    if (dom.btnDecodeShareCode) dom.btnDecodeShareCode.disabled = true;
+    const requested = dom.shareCodeInput.value;
+    try {
+      const share = await decodeShareCode(requested);
+      if (dom.shareCodeInput.value !== requested) return;
+      sharePending = share;
+      dom.sharePreview.textContent = describeShareImport(share);
+      dom.sharePreview.hidden = false;
+      dom.btnApplyShareCode.hidden = false;
+      dom.btnApplyShareCode.disabled = false;
+      setShareStatus('分享码校验通过，请确认上面的预览内容。');
+    } catch (error) {
+      clearSharePreview();
+      setShareStatus(error instanceof Error ? error.message : '分享码无效', true);
+    } finally {
+      if (dom.btnDecodeShareCode) dom.btnDecodeShareCode.disabled = false;
+    }
+  }
+
+  async function pasteShareCodeFromClipboard() {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        throw new Error('无法读取剪贴板');
+      }
+      const text = await navigator.clipboard.readText();
+      if (!text || !text.trim()) {
+        setShareStatus('剪贴板里没有文字', true);
+        return;
+      }
+      dom.shareCodeInput.value = text;
+      dom.shareCodeInput.dispatchEvent(new Event('input', { bubbles: true }));
+      await inspectShareCode();
+    } catch (error) {
+      setShareStatus('无法读取剪贴板，请手动粘贴到上面的输入框', true);
+      if (dom.shareCodeInput) dom.shareCodeInput.focus();
+    }
+  }
+
+  function applyPendingShareCode() {
+    if (!sharePending) return;
+    try {
+      const share = sharePending;
+      sharePending = null;
+      applySharePayload(share);
+    } catch (error) {
+      setShareStatus(error instanceof Error ? error.message : '导入失败', true);
+    }
+  }
+
+  function bindShareEvents() {
+    if (dom.btnCopyShareCode) dom.btnCopyShareCode.addEventListener('click', copyShareCodeFromSelection);
+    if (dom.btnOpenShareImport) dom.btnOpenShareImport.addEventListener('click', openShareImportModal);
+    if (dom.btnPasteShareCode) dom.btnPasteShareCode.addEventListener('click', pasteShareCodeFromClipboard);
+    if (dom.btnDecodeShareCode) dom.btnDecodeShareCode.addEventListener('click', inspectShareCode);
+    if (dom.btnApplyShareCode) dom.btnApplyShareCode.addEventListener('click', applyPendingShareCode);
+    if (dom.shareCodeInput) {
+      dom.shareCodeInput.addEventListener('input', () => {
+        clearSharePreview();
+        setShareStatus('');
+      });
+    }
+  }
+
   function exportGraphState() {
     const snapshot = snapshotState();
     const data = {
@@ -12644,6 +13179,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     bindGlobalEvents();
     bindPanelEvents();
     bindToolsEvents();
+    bindShareEvents();
 
     syncAngleSettings();
     syncSettingsControls();
