@@ -8046,6 +8046,13 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     return surface.h / 2 - (y - state.view.cy) * state.view.scale;
   }
 
+  // Canvas paths become unreliable when a sampled coordinate runs far past
+  // float32 range (for example 2^x on a very wide x-range). Clamp only the
+  // drawing coordinates; sampled data and hit-testing keep their actual values.
+  function safeCanvasCoord(value) {
+    return finite(value) ? clamp(value, -100000, 100000) : value;
+  }
+
   function worldX(px) {
     return state.view.cx + (px - surface.w / 2) / state.view.scale;
   }
@@ -8143,10 +8150,25 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
   }
 
   function fitViewToContent() {
-    const drawables = buildDrawables();
+    // Probe around the current centre with the default x/y scale. Sampling the
+    // already zoomed-out view was self-reinforcing for functions like 2^x:
+    // repeated fits kept changing the scale and eventually moved the curve
+    // completely out of view. A fixed probe makes the fit idempotent.
+    const previousView = state.view;
+    state.view = { cx: previousView.cx, cy: previousView.cy, scale: 64 };
+    let drawables = [];
+    try {
+      drawables = buildDrawables();
+    } finally {
+      state.view = previousView;
+    }
     const xs = [];
     const ys = [];
+    let hasExplicitY = false;
+    let hasExplicitX = false;
     for (const drawable of drawables) {
+      if (drawable.kind === 'explicit-y') hasExplicitY = true;
+      if (drawable.kind === 'explicit-x') hasExplicitX = true;
       for (const segment of drawable.segments) {
         for (const point of [segment.a, segment.b]) {
           if (!finite(point.x) || !finite(point.y)) continue;
@@ -8167,14 +8189,17 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     let yMax = quantileSorted(ys, 0.98);
     if (!(xMax > xMin)) { xMin -= 1; xMax += 1; }
     if (!(yMax > yMin)) { yMin -= 1; yMax += 1; }
-    const xPad = (xMax - xMin) * 0.08;
-    const yPad = (yMax - yMin) * 0.08;
-    xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
-    const scale = clamp(Math.min(surface.w / (xMax - xMin), surface.h / (yMax - yMin)) * 0.92, VIEW_MIN_SCALE, VIEW_MAX_SCALE);
+    const xSpan = (xMax - xMin) * 1.16;
+    const ySpan = (yMax - yMin) * 1.16;
+    const scale = clamp(Math.min(surface.w / xSpan, surface.h / ySpan) * 0.92, VIEW_MIN_SCALE, VIEW_MAX_SCALE);
     state.pinned = null;
     state.hover = null;
     state.box = null;
-    setView({ cx: (xMin + xMax) / 2, cy: (yMin + yMax) / 2, scale });
+    // Keep the independent-axis centre fixed so repeated fits cannot creep
+    // along an infinite asymptote; centre the dependent axis on the content.
+    const cx = hasExplicitX && !hasExplicitY ? (xMin + xMax) / 2 : previousView.cx;
+    const cy = hasExplicitY && !hasExplicitX ? (yMin + yMax) / 2 : previousView.cy;
+    setView({ cx, cy, scale });
     hideTrace();
     updateCoordinateReadout();
   }
@@ -8488,8 +8513,10 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     ctx.beginPath();
     for (const line of drawable.lines) {
       if (line.length < 2) continue;
-      ctx.moveTo(line[0].sx, line[0].sy);
-      for (let i = 1; i < line.length; i += 1) ctx.lineTo(line[i].sx, line[i].sy);
+      ctx.moveTo(safeCanvasCoord(line[0].sx), safeCanvasCoord(line[0].sy));
+      for (let i = 1; i < line.length; i += 1) {
+        ctx.lineTo(safeCanvasCoord(line[i].sx), safeCanvasCoord(line[i].sy));
+      }
     }
     ctx.stroke();
     ctx.restore();
@@ -8577,8 +8604,12 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
       if (previous && Math.abs(sy - previous.sy) > surface.h * 1.5 && Math.sign(y) !== Math.sign(previous.y)) {
         started = false;
       }
-      if (!started) { ctx.moveTo(sx, sy); started = true; }
-      else ctx.lineTo(sx, sy);
+      if (!started) {
+        ctx.moveTo(safeCanvasCoord(sx), safeCanvasCoord(sy));
+        started = true;
+      } else {
+        ctx.lineTo(safeCanvasCoord(sx), safeCanvasCoord(sy));
+      }
       previous = { sy, y };
     }
     ctx.stroke();
@@ -8620,8 +8651,12 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
       if (previous && Math.abs(sy - previous.sy) > surface.h * 1.5 && Math.sign(y) !== Math.sign(previous.y)) {
         started = false;
       }
-      if (!started) { ctx.moveTo(sx, sy); started = true; }
-      else ctx.lineTo(sx, sy);
+      if (!started) {
+        ctx.moveTo(safeCanvasCoord(sx), safeCanvasCoord(sy));
+        started = true;
+      } else {
+        ctx.lineTo(safeCanvasCoord(sx), safeCanvasCoord(sy));
+      }
       previous = { sy, y };
     }
     ctx.stroke();
@@ -8668,8 +8703,8 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
     ctx.lineWidth = 1.5;
     ctx.setLineDash([6, 5]);
     ctx.beginPath();
-    ctx.moveTo(0, screenY(yLeft));
-    ctx.lineTo(surface.w, screenY(yRight));
+    ctx.moveTo(0, safeCanvasCoord(screenY(yLeft)));
+    ctx.lineTo(surface.w, safeCanvasCoord(screenY(yRight)));
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
@@ -8797,7 +8832,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
                     y,
                     sx,
                     sy,
-                    tags: new Set(['extremum', kind]),
+                    tags: new Set(['extremum', kind, ...(Math.abs(y) <= 1e-12 ? ['zero'] : [])]),
                     colors: [drawable.color],
                     kind: 'extremum'
                   });
@@ -8823,11 +8858,11 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
         const a = segment.a;
         const b = segment.b;
         let marker = null;
-        if (Math.abs(a.y) < 1e-12 && Math.abs(b.y) < 1e-12) {
+        if (a.y === 0 && b.y === 0) {
           continue;
-        } else if (Math.abs(a.y) < 1e-12) {
+        } else if (a.y === 0) {
           marker = { x: a.x, y: 0, sx: a.sx, sy: screenY(0) };
-        } else if (Math.abs(b.y) < 1e-12) {
+        } else if (b.y === 0) {
           marker = { x: b.x, y: 0, sx: b.sx, sy: screenY(0) };
         } else if ((a.y < 0 && b.y > 0) || (a.y > 0 && b.y < 0)) {
           const t = -a.y / (b.y - a.y);
